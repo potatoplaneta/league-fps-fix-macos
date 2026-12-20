@@ -29,7 +29,7 @@ League FPS Fix creates a **300 Hz virtual display** when the match starts. macOS
 
 **macOS 14 or later** · Apple silicon or Intel
 
-1. Open **Releases** and download **League-FPS-Fix.zip** under **Assets**.
+1. Open the [latest release](https://github.com/potatoplaneta/league-fps-fix-macos/releases/latest) and download **League-FPS-Fix.zip** under **Assets**.
 2. Unzip the file and drag **League FPS Fix.app** into **Applications**.
 3. Open the app and look for the monitor with two chevrons in the menu bar.
 
