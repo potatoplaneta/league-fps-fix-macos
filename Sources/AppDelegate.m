@@ -5,6 +5,35 @@ static NSString *const GameBundle = @"com.riotgames.LeagueofLegends.GameClient";
 static NSString *const PreferredDisplay = @"PreferredDisplayUUID";
 static NSString *const Waiting = @"Waiting for a League match";
 
+static NSImage *MenuBarIcon(BOOL active) {
+    NSImage *image = [NSImage imageWithSize:NSMakeSize(20, 18) flipped:NO drawingHandler:^BOOL(NSRect bounds) {
+        NSRect screen = NSMakeRect(0.5, 4, bounds.size.width - 1, 13);
+        NSBezierPath *icon = [NSBezierPath bezierPathWithRoundedRect:screen xRadius:3 yRadius:3];
+        // The chevrons are solid inside the outline and cut out of the active screen.
+        icon.windingRule = NSWindingRuleEvenOdd;
+        if (!active) {
+            [icon appendBezierPathWithRoundedRect:NSInsetRect(screen, 1.5, 1.5) xRadius:1.5 yRadius:1.5];
+        }
+        for (NSInteger i = 0; i < 2; i++) {
+            CGFloat x = 5 + i * 5;
+            [icon moveToPoint:NSMakePoint(x, 7.5)];
+            [icon lineToPoint:NSMakePoint(x + 2.5, 7.5)];
+            [icon lineToPoint:NSMakePoint(x + 5, 10.5)];
+            [icon lineToPoint:NSMakePoint(x + 2.5, 13.5)];
+            [icon lineToPoint:NSMakePoint(x, 13.5)];
+            [icon lineToPoint:NSMakePoint(x + 2.5, 10.5)];
+            [icon closePath];
+        }
+        [icon appendBezierPathWithRoundedRect:NSMakeRect(5.5, 1, 9, 1.5) xRadius:0.75 yRadius:0.75];
+        [NSColor.blackColor setFill];
+        [icon fill];
+        return YES;
+    }];
+    image.template = YES;
+    image.accessibilityDescription = @"League FPS Fix";
+    return image;
+}
+
 static NSScreen *SelectedScreen(void) {
     NSString *preferred = [NSUserDefaults.standardUserDefaults stringForKey:PreferredDisplay];
     if (!preferred) return NSScreen.screens.firstObject;
@@ -31,14 +60,10 @@ static NSScreen *SelectedScreen(void) {
 - (void)updateStatus:(NSString *)message {
     _status.title = message;
     _item.button.toolTip = message;
-    NSString *icon = _session.isConnected ? @"display.2" : @"display";
-    _item.button.image = [NSImage imageWithSystemSymbolName:icon accessibilityDescription:@"League FPS Fix"];
+    _item.button.image = MenuBarIcon(_session.isConnected);
     _displayPicker.enabled = !_session;
-    if (_match) {
-        _action.title = _session ? @"Stop for This Match" : @"Retry Display Setup";
-    } else {
-        _action.title = _session ? @"End Display Test" : @"Test for 15 Seconds";
-    }
+    _action.hidden = !_match;
+    _action.title = _session ? @"Stop for This Match" : @"Retry Display Setup";
 }
 
 - (void)stopWithMessage:(NSString *)message {
@@ -48,19 +73,8 @@ static NSScreen *SelectedScreen(void) {
     [self updateStatus:message];
 }
 
-- (void)sessionDidConnect {
-    if (_match) {
-        [self updateStatus:[@"Active on " stringByAppendingString:_session.screenName]];
-        return;
-    }
-    [self updateStatus:[@"Testing on " stringByAppendingString:_session.screenName]];
-    __weak DisplaySession *test = _session;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 15 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-        if (test && self->_session == test && !self->_match) [self stopWithMessage:Waiting];
-    });
-}
-
 - (void)startSession {
+    if (!_match || _match.terminated) return;
     NSScreen *screen = SelectedScreen();
     if (!screen) {
         [self updateStatus:@"Display unavailable. Choose a game display."];
@@ -74,7 +88,7 @@ static NSScreen *SelectedScreen(void) {
         if (error) {
             [self stopWithMessage:error];
         } else {
-            [self sessionDidConnect];
+            [self updateStatus:[@"Active on " stringByAppendingString:self->_session.screenName]];
         }
     }];
 }
@@ -91,9 +105,6 @@ static NSScreen *SelectedScreen(void) {
             [self stopWithMessage:Waiting];
         } else if (!_session) {
             [self startSession];
-        } else if (!_connecting) {
-            // A real match can take over a successful 15-second preview.
-            [self sessionDidConnect];
         }
     }
     if (_session && !_connecting && !_session.isConnected) {
@@ -103,7 +114,7 @@ static NSScreen *SelectedScreen(void) {
 
 - (void)toggleSession:(id)sender {
     if (_session) {
-        [self stopWithMessage:_match ? @"Stopped for this match" : Waiting];
+        [self stopWithMessage:@"Stopped for this match"];
     } else {
         [self startSession];
     }

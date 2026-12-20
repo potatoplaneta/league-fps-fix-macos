@@ -17,7 +17,7 @@
 
 ## How it works
 
-<img align="right" src="docs/menu.png" width="44%" alt="League FPS Fix menu with Game Display and Test for 15 Seconds">
+<img align="right" src="docs/menu.png" width="44%" alt="League FPS Fix menu while waiting for a match">
 
 League can lock its frame rate to **your display’s current refresh rate** mid-match or after you switch apps with Command‑Tab.
 
@@ -31,7 +31,7 @@ League FPS Fix creates a **300 Hz virtual display** when the match starts. macOS
 
 1. Open **Releases** and download **League-FPS-Fix.zip** under **Assets**.
 2. Unzip the file and drag **League FPS Fix.app** into **Applications**.
-3. Open the app and look for the display icon in the menu bar.
+3. Open the app and look for the monitor with two chevrons in the menu bar.
 
 Release builds are ad hoc signed. macOS may block the first launch because Apple hasn’t notarized the app. [Apple’s guide to opening downloaded apps](https://support.apple.com/en-us/102445)
 
@@ -57,7 +57,7 @@ In League, open **Options → Video** and use these settings.
 
 ### Choose your display
 
-Click the display icon in the menu bar. The app uses your main display by default. If you play on another screen, select it under **Game Display**. Choose **Test for 15 Seconds** to preview the switch. Your desktop returns to its usual layout automatically.
+The app uses your main display by default. If you play on another screen, click the menu bar icon and select that screen under **Game Display**. The monitor icon fills in when the fix is active.
 
 ### Check the result
 
