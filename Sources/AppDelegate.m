@@ -38,7 +38,7 @@ static NSScreen *SelectedScreen(void) {
     NSString *preferred = [NSUserDefaults.standardUserDefaults stringForKey:PreferredDisplay];
     if (!preferred) return NSScreen.screens.firstObject;
     for (NSScreen *screen in NSScreen.screens) {
-        if ([preferred isEqualToString:DisplayUUIDForScreen(screen)]) return screen;
+        if ([DisplayUUIDForScreen(screen) isEqualToString:preferred]) return screen;
     }
     return nil;
 }
@@ -156,7 +156,7 @@ static NSScreen *SelectedScreen(void) {
         choice.representedObject = uuid;
         choice.enabled = uuid && !mirrored;
         choice.toolTip = [NSString stringWithFormat:@"Desktop position (%.0f, %.0f)", bounds.origin.x, bounds.origin.y];
-        if ([preferred isEqualToString:uuid]) {
+        if (preferred && [uuid isEqualToString:preferred]) {
             choice.state = NSControlStateValueOn;
             found = YES;
         }
