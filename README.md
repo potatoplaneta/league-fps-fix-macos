@@ -5,24 +5,25 @@
 <h1 align="center">League FPS Fix</h1>
 
 <p align="center">
-  A macOS menu bar app for the 60 FPS lock in League of Legends.
+  A macOS menu bar app that lets League of Legends render above your display’s refresh rate.
 </p>
 
 <p align="center">
-  <a href="#installation">Installation</a> &nbsp;·&nbsp;
-  <a href="#game-settings">Game settings</a> &nbsp;·&nbsp;
-  <a href="#troubleshooting">Troubleshooting</a>
+  <a href="#installation">Install</a> &nbsp;·&nbsp;
+  <a href="#game-settings">Setup</a> &nbsp;·&nbsp;
+  <a href="#account-safety">Account safety</a> &nbsp;·&nbsp;
+  <a href="#troubleshooting">Help</a>
 </p>
 
 ## How it works
 
 <img align="right" src="docs/menu.png" width="44%" alt="League FPS Fix menu with Game Display and Test for 15 Seconds">
 
-On some Macs, League drops to **60 FPS** after you switch apps and stays there even with VSync off and a higher frame cap.
+League can lock its frame rate to **your display’s current refresh rate** mid-match or after you switch apps with Command‑Tab.
 
-When a match starts, League FPS Fix creates a **300 Hz virtual display** and mirrors it to your chosen screen. League can then render at a higher frame rate without changing your monitor’s physical refresh rate.
+Even with VSync off and the frame rate cap set to 240 FPS, the counter can get stuck at **60 FPS on a 60 Hz display** or **120 FPS on a 120 Hz display**.
 
-The app works through macOS without modifying League or recording your screen. Your usual display layout returns when the match ends.
+League FPS Fix creates a **300 Hz virtual display** when the match starts. macOS mirrors it to your screen, letting League render at a higher frame rate while your monitor runs at its usual refresh rate. The app restores your desktop layout when the match ends.
 
 ## Installation
 
@@ -47,7 +48,7 @@ In League, open **Options → Video** and use these settings.
 | --- | --- |
 | Window Mode | Borderless |
 | Wait for Vertical Sync | Off |
-| Frame Rate Cap | Your preferred limit above 60 FPS |
+| Frame Rate Cap | Higher than your display’s refresh rate, or Uncapped |
 
 ### Choose your display
 
@@ -55,7 +56,13 @@ Click the display icon in the menu bar. The app uses your main display by defaul
 
 ### Check the result
 
-Start a Practice Tool match. The menu should show **Active on** followed by your display’s name. Check League’s FPS counter, switch to another app with <kbd>⌘</kbd> + <kbd>Tab</kbd> and switch back. The counter should return to roughly the frame rate you saw before switching.
+Start a Practice Tool match and confirm the menu says **Active on** followed by your display’s name. Wait until League’s FPS exceeds your display’s refresh rate. Switch to another app with <kbd>⌘</kbd> + <kbd>Tab</kbd> and return to the same scene. The FPS counter should return to roughly its previous value.
+
+## Account safety
+
+League FPS Fix runs outside the game. It asks macOS whether the League match process is running and uses macOS display mirroring. It never reads or writes game memory, injects code, or edits game files.
+
+The app neither automates gameplay nor reveals hidden information, two behaviors Riot identifies as unfair advantages. Riot keeps its detection methods private, so we can’t guarantee zero risk of an account flag or ban. [Riot’s third-party application policy](https://support.riotgames.com/en-us/riot/events/third-party-applications)
 
 ## Troubleshooting
 
@@ -67,9 +74,9 @@ The app stays idle in the Riot client and champion select. It activates when the
 </details>
 
 <details>
-<summary>Why am I still seeing 60 FPS?</summary>
+<summary>Why is my FPS still locked to my display’s refresh rate?</summary>
 
-Check League’s in-game FPS counter. A 60 Hz monitor will still report 60 Hz in macOS. If the game itself stays at 60 FPS, confirm that **Active on** names the screen running League. Check the [video settings](#game-settings), then choose **Stop for This Match** followed by **Retry Display Setup**.
+Use League’s in-game FPS counter to check the result. macOS still reports your monitor’s normal refresh rate. If the counter stays locked, confirm that **Active on** names the screen running League and check the [video settings](#game-settings). Then choose **Stop for This Match** followed by **Retry Display Setup**.
 
 </details>
 
