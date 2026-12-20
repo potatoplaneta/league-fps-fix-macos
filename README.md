@@ -33,6 +33,8 @@ League FPS Fix creates a **300 Hz virtual display** when the match starts. macOS
 2. Unzip the file and drag **League FPS Fix.app** into **Applications**.
 3. Open the app and look for the monitor with two chevrons in the menu bar.
 
+The app starts automatically when you sign in. To change this, click the menu bar icon and toggle **Launch at Login**.
+
 Release builds are ad hoc signed. macOS may block the first launch because Apple hasn’t notarized the app. [Apple’s guide to opening downloaded apps](https://support.apple.com/en-us/102445)
 
 <details>
@@ -95,7 +97,7 @@ Choose **Stop for This Match** if the fix is active. Under **Game Display**, sel
 <details>
 <summary>How do I restore my desktop during a match?</summary>
 
-Select **Stop for This Match**. The app activates again when the next match starts. To keep it off, choose **Quit League FPS Fix**.
+Select **Stop for This Match**. The app activates again when the next match starts. To keep it off until you open it manually, turn off **Launch at Login** and choose **Quit League FPS Fix**.
 
 </details>
 

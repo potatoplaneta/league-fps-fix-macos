@@ -6,7 +6,7 @@ HEADERS := $(wildcard Sources/*.h)
 RESOURCES := Resources/Info.plist Resources/Credits.rtf build/AppIcon.icns LICENSE
 SIGNATURE := build/League\ FPS\ Fix.app/Contents/_CodeSignature/CodeResources
 FLAGS := -arch arm64 -arch x86_64 -mmacosx-version-min=14.0 -fobjc-arc -O2 -Wall -Wextra
-FRAMEWORKS := -framework AppKit -framework CoreGraphics -framework ColorSync
+FRAMEWORKS := -framework AppKit -framework CoreGraphics -framework ColorSync -framework ServiceManagement
 
 .PHONY: all run check zip clean
 all: $(SIGNATURE)
