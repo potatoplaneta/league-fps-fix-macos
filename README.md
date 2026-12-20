@@ -27,16 +27,21 @@ League FPS Fix creates a **300 Hz virtual display** when the match starts. macOS
 
 ## Installation
 
-**macOS 14 or later** · Apple silicon or Intel · Xcode Command Line Tools
+**macOS 14 or later** · Apple silicon or Intel
 
-1. Clone the repository or choose **Code → Download ZIP** and unzip the archive.
-2. Open Terminal in the project folder and run `make`.
-3. Drag **League FPS Fix.app** from the `build` folder into **Applications** and open it.
+1. Open **Releases** and download **League-FPS-Fix.zip** under **Assets**.
+2. Unzip the file and drag **League FPS Fix.app** into **Applications**.
+3. Open the app and look for the display icon in the menu bar.
+
+Release builds are ad hoc signed. macOS may block the first launch because Apple hasn’t notarized the app. [Apple’s guide to opening downloaded apps](https://support.apple.com/en-us/102445)
 
 <details>
-<summary>How do I install the build tools?</summary>
+<summary>Build from source</summary>
 
-Run `xcode-select --install` in Terminal to install the Xcode Command Line Tools. Then run `make` in the folder containing the `Makefile`.
+1. Install the Xcode Command Line Tools with `xcode-select --install` if needed.
+2. Clone the repository or choose **Code → Download ZIP** and unzip the archive.
+3. Open Terminal in the project folder and run `make`.
+4. Drag **League FPS Fix.app** from the `build` folder into **Applications** and open it.
 
 </details>
 

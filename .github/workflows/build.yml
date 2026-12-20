@@ -1,4 +1,4 @@
-name: Build macOS app
+name: Build and release macOS app
 
 on: [push, pull_request]
 
@@ -8,8 +8,78 @@ permissions:
 jobs:
   build:
     runs-on: macos-15
+    outputs:
+      release_tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: make zip
+
+      - name: Set the app version for release tags
+        id: version
+        if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_NAME" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            plutil -replace CFBundleShortVersionString -string "${BASH_REMATCH[1]}" Resources/Info.plist
+            plutil -replace CFBundleVersion -string "$GITHUB_RUN_NUMBER" Resources/Info.plist
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build, verify and package the universal app
+        run: make zip
+
+      - name: Pass the ZIP to the release job
+        if: steps.version.outputs.tag != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-release
+          path: build/League-FPS-Fix.zip
+          if-no-files-found: error
+          overwrite: true
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag' && needs.build.outputs.release_tag == github.ref_name
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: release-${{ github.ref }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: macos-release
+
+      - name: Publish the app on GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          tag="$GITHUB_REF_NAME"
+          asset=League-FPS-Fix.zip
+          marker="<!-- release run $GITHUB_RUN_ID -->"
+          unzip -tq "$asset"
+
+          # A rerun may resume its own draft, but must never replace a published app.
+          if release=$(gh release view "$tag" --json isDraft,body,assets); then
+            if jq -e '(.isDraft == false) and any(.assets[]; .name == "League-FPS-Fix.zip")' <<< "$release" >/dev/null; then
+              echo "$tag is already published."
+              exit 0
+            fi
+            if ! jq -e --arg marker "$marker" '.isDraft and (.body | contains($marker))' <<< "$release" >/dev/null; then
+              echo "::error::A different release already exists for $tag."
+              exit 1
+            fi
+          else
+            gh release create "$tag" --verify-tag --draft --title "League FPS Fix $tag" \
+              --generate-notes --notes-file - <<EOF
+          Download **$asset**, unzip it and drag **League FPS Fix.app** into Applications.
+          Requires macOS 14 or later on Apple silicon or Intel. This build is ad hoc signed and has not been notarized by Apple.
+
+          Created by [potatoplaneta](https://github.com/potatoplaneta) · [potatoplanet.studios@gmail.com](mailto:potatoplanet.studios@gmail.com)
+          $marker
+          EOF
+          fi
+          gh release upload "$tag" "$asset" --clobber
+          gh release edit "$tag" --verify-tag --draft=false
